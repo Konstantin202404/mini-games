@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07090f">
+<link rel="icon" href="data:,">
+<title>Охотник за дронами — VR</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header style="position:fixed;top:10px;right:12px;pointer-events:none;z-index:60;display:flex;gap:8px">
+  <button id="btnMenu" style="pointer-events:auto;width:42px;height:42px;border-radius:50%;border:1px solid rgba(140,200,255,.4);background:rgba(10,16,28,.7);color:#8ecdf8;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center">&#9776;</button>
+  <button id="soundBtn" style="pointer-events:auto;width:42px;height:42px;border-radius:50%;border:1px solid rgba(140,200,255,.4);background:rgba(10,16,28,.7);color:#8ecdf8;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center">&#9835;</button>
+</header>
+<main>
+  <div class="vr-wrap" id="vrWrap">
+    <canvas id="cv"></canvas>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="card-title" id="cmTitle">Охотник за дронами</div>
+    <div class="card-sub" id="cardSub"></div>
+    <div class="card-actions" id="cardActions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+  <div class="hud-bar" id="hudBar">
+    <div class="hud-row">
+      <span>Счёт <b id="hScore">0</b></span>
+      <span>Выстрелов <b id="hShots">0</b></span>
+      <span>Попаданий <b id="hHits">0</b></span>
+      <button id="hPause" title="Пауза">&#10074;&#10074;</button>
+      <button id="hStop" title="Стоп и сброс">&#10003;&#10003;</button>
+      <button id="hMenu" title="Мануал">&#9776;</button>
+    </div>
+  </div>
+<script src="game.js"></script>
+</body>
+</html>

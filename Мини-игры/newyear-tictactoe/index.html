@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Крестики-нолики «Ёлка против Снеговика»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1226;
+  --bg2: #14213d;
+  --card: #1b2b4d;
+  --card2: #223765;
+  --gold: #ffd166;
+  --gold2: #f4a938;
+  --red: #ff5d73;
+  --green: #7bf1a8;
+  --ice: #bfe3ff;
+  --text: #eef4ff;
+  --muted: #9db4d6;
+  --radius: 20px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(1100px 600px at 15% -10%, rgba(255, 209, 102, .12), transparent 60%),
+    radial-gradient(900px 500px at 90% 10%, rgba(127, 191, 255, .14), transparent 60%),
+    radial-gradient(700px 700px at 50% 110%, rgba(123, 241, 168, .08), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+  background-attachment: fixed;
+  line-height: 1.55;
+  overflow-x: clip;
+}
+.snow { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 24px 18px 60px; position: relative; z-index: 10; }
+
+header.hero { text-align: center; padding: 24px 10px 6px; }
+.hero-badge {
+  display: inline-block; font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--gold); border: 1px solid rgba(255,209,102,.35); border-radius: 999px;
+  padding: 6px 14px; background: rgba(255,209,102,.07);
+}
+h1 {
+  font-family: 'Unbounded', sans-serif; font-weight: 900; font-size: clamp(26px, 5.4vw, 46px);
+  line-height: 1.14; margin: 16px 0 8px;
+}
+h1 .gold { color: var(--gold); }
+.hero p { color: var(--muted); max-width: 520px; margin: 0 auto; font-size: 15.5px; }
+.garland { font-size: clamp(16px, 3vw, 22px); letter-spacing: .18em; margin-top: 12px; }
+
+.card {
+  background: linear-gradient(180deg, var(--card), var(--card2));
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: var(--radius); padding: 24px 22px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.35);
+  margin-top: 22px;
+}
+
+.legend { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; font-size: 14.5px; color: var(--muted); margin-bottom: 16px; }
+.legend b { color: var(--text); font-weight: 600; }
+
+.levels { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+.level-btn {
+  font-family: 'Unbounded', sans-serif; font-size: 12.5px; font-weight: 700;
+  padding: 10px 18px; border-radius: 999px; cursor: pointer;
+  background: rgba(255,255,255,.05); color: var(--muted);
+  border: 1px solid rgba(255,255,255,.15);
+  transition: all .15s ease;
+}
+.level-btn:hover { border-color: rgba(255,209,102,.5); color: var(--text); }
+.level-btn.active { background: rgba(255,209,102,.15); border-color: var(--gold); color: var(--gold); }
+
+.status {
+  text-align: center; font-family: 'Unbounded', sans-serif; font-weight: 700;
+  font-size: clamp(15px, 3vw, 19px); color: var(--gold);
+  min-height: 30px; margin-bottom: 16px;
+  transition: color .2s ease;
+}
+.status.win { color: var(--green); }
+.status.lose { color: var(--ice); }
+.status.draw { color: var(--gold); }
+
+.board {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  max-width: 420px; margin: 0 auto;
+}
+.cell {
+  aspect-ratio: 1 / 1; border-radius: 18px;
+  background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(34px, 9vw, 58px); line-height: 1;
+  cursor: pointer; color: var(--text); font-family: inherit;
+  transition: transform .12s ease, background .15s ease, border-color .15s ease, box-shadow .2s ease;
+  user-select: none; -webkit-user-select: none;
+}
+.cell:hover:not(.filled):not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(255,209,102,.55);
+  background: rgba(255,209,102,.08);
+}
+.cell:disabled { cursor: default; }
+.cell.filled { cursor: default; }
+.cell.pop span { display: inline-block; animation: pop .28s cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes pop { from { transform: scale(.3) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.cell.win {
+  background: linear-gradient(180deg, rgba(255,209,102,.28), rgba(244,169,56,.18));
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(255,209,102,.35), 0 0 26px rgba(255,209,102,.35);
+  animation: glow 1s ease-in-out infinite alternate;
+}
+.cell.lose {
+  background: rgba(191,227,255,.1);
+  border-color: rgba(191,227,255,.5);
+  box-shadow: 0 0 0 2px rgba(191,227,255,.18);
+}
+@keyframes glow { from { box-shadow: 0 0 0 2px rgba(255,209,102,.3), 0 0 14px rgba(255,209,102,.25); } to { box-shadow: 0 0 0 2px rgba(255,209,102,.6), 0 0 30px rgba(255,209,102,.5); } }
+
+.score {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  max-width: 420px; margin: 18px auto 0;
+}
+.score-item {
+  text-align: center; padding: 12px 8px; border-radius: 14px;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09);
+}
+.score-item .num { font-family: 'Unbounded', sans-serif; font-weight: 900; font-size: 22px; color: var(--gold); }
+.score-item.wins .num { color: var(--green); }
+.score-item.losses .num { color: var(--ice); }
+.score-item .lbl { font-size: 12.5px; color: var(--muted); }
+
+.actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+.btn {
+  font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 14px;
+  border: none; border-radius: 999px; cursor: pointer; color: #241a00;
+  background: linear-gradient(180deg, var(--gold), var(--gold2));
+  padding: 14px 28px; box-shadow: 0 12px 30px rgba(255,209,102,.25);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(255,209,102,.35); }
+.btn.ghost { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,.2); box-shadow: none; padding: 13px 24px; font-size: 13px; }
+.btn.ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 34px; }
+footer .disclaimer { opacity: .8; }
+
+@media (max-width: 480px) {
+  .card { padding: 18px 14px; }
+  .board { gap: 8px; }
+  .cell { border-radius: 14px; }
+}
+</style>
+</head>
+<body>
+<canvas class="snow" id="snow"></canvas>
+<canvas id="confetti"></canvas>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="hero-badge">🎄 новогодняя игра</span>
+    <h1>Крестики-нолики<br><span class="gold">«Ёлка против Снеговика»</span></h1>
+    <p>Ты играешь ёлочками 🎄, Снеговик — снежинками ❄️. Собери три ёлки в ряд раньше,
+       чем он успеет заморозить поле!</p>
+    <div class="garland">🎁 🎄 ✨ ☃️ ⭐ ❄️ 🎁</div>
+  </header>
+
+  <main class="card">
+    <div class="legend">
+      <span>🎄 <b>Ты</b> (человек)</span>
+      <span>❄️ <b>Снеговик</b> (компьютер)</span>
+    </div>
+
+    <div class="levels" id="levels">
+      <button class="level-btn active" type="button" data-level="hard">Сложно</button>
+      <button class="level-btn" type="button" data-level="medium">Средне</button>
+      <button class="level-btn" type="button" data-level="easy">Легко</button>
+    </div>
+
+    <div class="status" id="status" role="status" aria-live="polite">Твой ход — ставь ёлочку 🎄</div>
+
+    <div class="board" id="board" role="grid" aria-label="Игровое поле 3 на 3">
+      <button class="cell" type="button" data-i="0" aria-label="Клетка 1"></button>
+      <button class="cell" type="button" data-i="1" aria-label="Клетка 2"></button>
+      <button class="cell" type="button" data-i="2" aria-label="Клетка 3"></button>
+      <button class="cell" type="button" data-i="3" aria-label="Клетка 4"></button>
+      <button class="cell" type="button" data-i="4" aria-label="Клетка 5"></button>
+      <button class="cell" type="button" data-i="5" aria-label="Клетка 6"></button>
+      <button class="cell" type="button" data-i="6" aria-label="Клетка 7"></button>
+      <button class="cell" type="button" data-i="7" aria-label="Клетка 8"></button>
+      <button class="cell" type="button" data-i="8" aria-label="Клетка 9"></button>
+    </div>
+
+    <div class="score" aria-label="Счёт">
+      <div class="score-item wins"><div class="num" id="scoreWins">0</div><div class="lbl">Победы 🎄</div></div>
+      <div class="score-item draws"><div class="num" id="scoreDraws">0</div><div class="lbl">Ничьи 🤝</div></div>
+      <div class="score-item losses"><div class="num" id="scoreLosses">0</div><div class="lbl">Поражения ❄️</div></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" type="button" id="newGameBtn">Новая игра 🔁</button>
+      <button class="btn ghost" type="button" id="resetScoreBtn">Сбросить счёт</button>
+    </div>
+  </main>
+
+  <footer>
+    <div>🎄 Новогодние крестики-нолики — играй и загадывай желание!</div>
+    <div class="disclaimer">Снеговик не обижается, если проиграет. Почти.</div>
+  </footer>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
